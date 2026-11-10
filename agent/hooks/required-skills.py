@@ -101,6 +101,9 @@ def resolve_skill(name, client, home):
     if installation == cache or not installation.is_relative_to(cache):
         raise ValueError(f"{identity} の installPath が公式キャッシュの範囲外です: {installation}")
     manifest = installation / ".claude-plugin/plugin.json"
+    root_manifest = installation / "plugin.json"
+    if source == "codex" and (root_manifest.exists() or root_manifest.is_symlink()):
+        manifest = root_manifest
     skill = installation / "skills" / reference["skill"] / "SKILL.md"
     if not manifest.resolve().is_relative_to(installation) or not skill.resolve().is_relative_to(installation):
         raise ValueError(f"{identity} のファイルがインストール先の範囲外です")

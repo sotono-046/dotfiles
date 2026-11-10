@@ -220,6 +220,25 @@ class RequiredSkillsTests(unittest.TestCase):
                 self.assertNotIn("DEFAULT-MUST-NOT-LOAD", bundle["text"])
                 del self.env[variable]
 
+    def test_codex_and_pi_load_root_manifest_without_weakening_validation(self):
+        self.require_pstack()
+        skill = self.write_plugin("codex")
+        installation = skill.parents[2]
+        legacy = installation / ".claude-plugin/plugin.json"
+        root = installation / "plugin.json"
+        legacy.rename(root)
+        for client in ("codex", "pi"):
+            with self.subTest(client=client):
+                bundle = json.loads(self.run_cli("bundle", "--client", client).stdout)
+                self.assertIn("OFFICIAL-FULL-TAIL", bundle["text"])
+        legacy.write_text('{"name": "pstack"}')
+        for content in ('{"name": "impostor"}', '{invalid'):
+            root.write_text(content)
+            self.assert_plugin_failure("codex")
+        root.unlink()
+        root.symlink_to(self.alpha)
+        self.assert_plugin_failure("codex")
+
     def test_plugin_metadata_failures_never_fall_back(self):
         self.require_pstack()
         cases = ("missing-config", "disabled", "nonboolean", "malformed-config", "missing-manifest", "malformed-manifest", "wrong-identity", "missing-skill", "empty-skill", "escaping-manifest", "escaping-skill")

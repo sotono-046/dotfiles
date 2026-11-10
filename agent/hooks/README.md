@@ -55,7 +55,7 @@ Codex の hook 信頼設定は自動承認しません。追加したコマン�
 - Codex は `CODEX_HOME` または `~/.codex` の `config.toml` で `plugins["pstack@cursor-plugins"].enabled` が `true` であることを確認します。TOML の読込には標準の `tomllib` を使うため、Python 3.11 以降が必要です。`plugins/cache/cursor-plugins/pstack` 直下の実ディレクトリのうち、名前が ASCII 英数字と `-`、`_`、`.`、`+` だけからなり、`.` と `..` ではないものが対象です。symlink と通常のファイルは除きます。対象が1件のときだけ読み込み、0件または複数件なら停止します。
 - Pi はこのプラグイン参照に限り Codex の設定とキャッシュを使います。`CODEX_HOME` が優先され、`PI_CODING_AGENT_DIR` はこの参照には使いません。Claude Code への切り替えも行いません。Pi で使う場合も Codex 側で公式プラグインを有効にしてください。
 
-両クライアントとも、選んだインストール先が公式の `plugins/cache/cursor-plugins/pstack` の範囲内にあることと、`.claude-plugin/plugin.json` の `name` が `pstack` であることを確認します。設定や登録情報の欠落・不正、無効化、範囲外への参照は読込エラーになります。設定、登録情報、本文は毎回読み直します。参照先や本文の更新は既存のハッシュ比較で検出します。
+両クライアントとも、選んだインストール先が公式の `plugins/cache/cursor-plugins/pstack` の範囲内にあることと、プラグイン情報の `name` が `pstack` であることを確認します。Codex と Pi は直下の `plugin.json` を優先し、それがない場合は `.claude-plugin/plugin.json` を使います。Claude Code は `.claude-plugin/plugin.json` を使います。優先するファイルが不正な場合は別のファイルへ切り替えません。設定や登録情報の欠落・不正、無効化、範囲外への参照は読込エラーになります。設定、登録情報、本文は毎回読み直します。参照先や本文の更新は既存のハッシュ比較で検出します。
 
 Codex 本体は複数の版から選べますが、この hook は版の比較を実装していません。更新中の一時的な重複と、正常な更新後でも旧版の削除に失敗して残る状態は、この hook では未対応です。複数件のエラーが出た場合は公式インストールを確認・修復してください。hook がキャッシュを削除したり、旧版へ切り替えたりすることはありません。
 
