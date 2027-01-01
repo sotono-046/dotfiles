@@ -67,8 +67,14 @@ class InstallTests(unittest.TestCase):
             for skill in SKILLS.iterdir():
                 if (skill / 'SKILL.md').is_file() and '.dotbackup.' not in skill.name:
                     installed = self.home / runtime / 'skills' / skill.name
+                    if skill.name == 'poteto-mode' and runtime not in ('.claude', '.codex'):
+                        self.assertFalse(installed.is_symlink())
+                        continue
                     self.assertTrue(installed.is_symlink(), installed)
                     self.assertEqual(installed.resolve(), skill.resolve())
+        self.assertFalse((self.home / '.pi/agent/skills/poteto-mode').is_symlink())
+        self.assertEqual((self.home / '.pi/agent/prompts/poteto-mode.md').resolve(),
+                         REPO / 'agent/prompts/poteto-mode.md')
         self.assertEqual(cloudflare.read_text(), 'user cloudflare')
         self.assertEqual(user.read_text(), 'user claude')
         self.assertEqual(system.read_text(), 'Codex owns this directory')

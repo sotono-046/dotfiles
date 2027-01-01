@@ -365,6 +365,10 @@ install_skill_links() {
     [ -d "$skill_src" ] || continue
     [ -f "$skill_src/SKILL.md" ] || continue
     name="$(basename "$skill_src")"
+    # Pi uses a prompt because its pstack package can provide the same skill.
+    if [ "$name" = poteto-mode ] && [ "$runtime" != claude ] && [ "$runtime" != codex ]; then
+      continue
+    fi
     case "$name" in
       .|..|.system|*.dotbackup.*) continue ;;
     esac

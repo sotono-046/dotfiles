@@ -23,6 +23,7 @@
 | `kiyama-todo-update` | kiyama-backoffice の管理 HTML を作り直す | 明示 | kiyama-backoffice の checkout、python3 | すべて |
 | `landing-page-design` | ランディングページの構成、コピー、見た目の規則を決める | 自動 | なし | すべて |
 | `plan-digger` | 計画や SOW を複数の観点から読み取り専用でレビューする | 自動 | なし | すべて |
+| `poteto-mode` | Codex の `$poteto-mode`、Claude Code と Pi の `/poteto-mode` で公式スキルを呼ぶ | 明示 | pstack、python3 | macOS、Linux |
 | `pr-visual-preview` | PR で表示が変わるページだけをローカルで見られるようにする | 自動 | 対象プロジェクトの開発サーバー | すべて |
 | `presentation-design` | 発表とスライドを構成から質疑応答まで設計する | 明示 | なし | すべて |
 | `project-orchestration` | プロジェクトの相談と決定を Markdown に残し、作業を分担する | 自動 | python3、ノートの保存先 | すべて |
