@@ -10,7 +10,7 @@ import unittest
 
 REPO = Path(__file__).resolve().parents[1]
 SKILLS = REPO / 'agent' / 'skills'
-RUNTIMES = ('.claude', '.codex', '.gemini')
+RUNTIMES = ('.claude', '.codex', '.cursor', '.gemini')
 
 
 def snapshot(root):
@@ -179,7 +179,7 @@ class InstallTests(unittest.TestCase):
         self.run_install('--skills-only', '--dry-run')
         self.assertEqual(before, snapshot(self.home))
         self.run_install('--skills-only')
-        for relative in ('.claude/skills', '.codex/skills', '.gemini/skills', '.pi/agent/skills'):
+        for relative in ('.claude/skills', '.codex/skills', '.cursor/skills', '.gemini/skills', '.pi/agent/skills'):
             installed = self.home / relative / 'git-ops'
             self.assertTrue(installed.is_symlink())
             self.assertEqual(installed.resolve(), (SKILLS / 'git-ops').resolve())
@@ -193,6 +193,23 @@ class InstallTests(unittest.TestCase):
         self.assertFalse(self.backups.exists())
         for mode in ('--agent-only', '--links-only', '--skills-only'):
             self.run_install('--skills-only', mode, success=False)
+
+    def test_git_bash_is_sent_to_the_powershell_installer_without_touching_home(self):
+        fake_bin = Path(self.temp.name) / 'bin'
+        fake_bin.mkdir()
+        uname = fake_bin / 'uname'
+        uname.write_text('#!/bin/sh\necho MINGW64_NT-10.0-26100\n')
+        uname.chmod(0o755)
+        env = os.environ.copy()
+        env['DOTFILES_TARGET_HOME'] = str(self.home)
+        env['PATH'] = f'{fake_bin}{os.pathsep}{env["PATH"]}'
+        result = subprocess.run(
+            ['bash', str(REPO / 'install.sh'), '--agent-only'],
+            cwd=REPO, env=env, text=True, capture_output=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn('install.ps1', result.stderr)
+        self.assertEqual(snapshot(self.home), {})
 
 
 if __name__ == '__main__':

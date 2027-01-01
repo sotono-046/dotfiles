@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-OS="$(uname -s)"
+# WSL reports Linux and is handled as linux.
+case "$(uname -s)" in
+  Darwin) PLATFORM="macos" ;;
+  Linux) PLATFORM="linux" ;;
+  MINGW*|MSYS*|CYGWIN*) PLATFORM="windows" ;;
+  *) PLATFORM="unknown" ;;
+esac
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOTFILES_HOME="${DOTFILES_TARGET_HOME:-$HOME}"
 MODE="full"
@@ -20,6 +26,8 @@ Usage: ./install.sh [--links-only | --agent-only | --skills-only | --hooks-only]
   --dry-run     Print planned dependency/link operations without changing files.
 
 Set DOTFILES_TARGET_HOME to test link installation outside the current HOME.
+
+Supported: macOS and Linux (Ubuntu, WSL). On native Windows run install.ps1 from PowerShell 7.
 EOF
 }
 
@@ -372,19 +380,51 @@ install_skill_links() {
   fi
 }
 
+install_linux_prerequisites() {
+  # Homebrew on Linux needs a compiler toolchain. zsh comes from apt because chsh
+  # only accepts shells listed in /etc/shells, which a Homebrew zsh is not.
+  if ! command -v apt-get >/dev/null 2>&1; then
+    warn "apt-get not found; install zsh and Homebrew's Linux requirements yourself"
+    return 0
+  fi
+  local -a missing=()
+  local package
+  for package in build-essential procps curl file git zsh; do
+    dpkg -s "$package" >/dev/null 2>&1 || missing+=("$package")
+  done
+  [ "${#missing[@]}" -gt 0 ] || return 0
+  log "Installing apt packages: ${missing[*]}"
+  if [ "$(id -u)" -eq 0 ]; then
+    apt-get update
+    apt-get install -y "${missing[@]}"
+  else
+    sudo apt-get update
+    sudo apt-get install -y "${missing[@]}"
+  fi
+}
+
+load_brew_shellenv() {
+  local brew_bin
+  for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+    if [ -x "$brew_bin" ]; then
+      eval "$("$brew_bin" shellenv)"
+      return 0
+    fi
+  done
+  return 0
+}
+
 install_dependencies() {
+  if [ "$PLATFORM" = "linux" ]; then
+    install_linux_prerequisites
+  fi
+
+  # A fresh Linux shell has Homebrew installed but not on PATH until .zshrc is linked.
+  command -v brew >/dev/null 2>&1 || load_brew_shellenv
   if ! command -v brew >/dev/null 2>&1; then
     echo "Installing Homebrew..."
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    if [ "$OS" = "Darwin" ]; then
-      if [ -x /opt/homebrew/bin/brew ]; then
-        eval "$(/opt/homebrew/bin/brew shellenv)"
-      elif [ -x /usr/local/bin/brew ]; then
-        eval "$(/usr/local/bin/brew shellenv)"
-      fi
-    elif [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
-      eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-    fi
+    load_brew_shellenv
   fi
 
   if [ ! -d "$HOME/.oh-my-zsh" ]; then
@@ -417,6 +457,11 @@ install_dependencies() {
     else
       warn "npm not found, skipping ccstatusline install"
     fi
+  fi
+
+  local login_shell="${SHELL:-}"
+  if [ "$PLATFORM" = "linux" ] && [ "${login_shell##*/}" != "zsh" ] && command -v zsh >/dev/null 2>&1; then
+    log "zsh is not your login shell. To switch: chsh -s $(command -v zsh)"
   fi
 
 }
@@ -467,6 +512,7 @@ install_pi_prompt_links() {
 install_all_skill_links() {
   install_skill_links "$DOTFILES_HOME/.claude/skills" claude
   install_skill_links "$DOTFILES_HOME/.codex/skills" codex
+  install_skill_links "$DOTFILES_HOME/.cursor/skills" cursor
   install_skill_links "$DOTFILES_HOME/.gemini/skills" gemini
   install_skill_links "$DOTFILES_HOME/.pi/agent/skills" pi
   install_pi_prompt_links
@@ -474,7 +520,13 @@ install_all_skill_links() {
 
 main() {
   parse_args "$@"
-  log "mode=$MODE target_home=$DOTFILES_HOME dry_run=$DRY_RUN"
+  if [ "$PLATFORM" = "windows" ]; then
+    # ln -s copies files under Git Bash/MSYS/Cygwin, so every rerun would back up its own output.
+    printf 'install.sh cannot create real symlinks under Git Bash, MSYS, or Cygwin.\n' >&2
+    printf 'Run install.ps1 from PowerShell 7, or run install.sh inside WSL.\n' >&2
+    exit 2
+  fi
+  log "mode=$MODE platform=$PLATFORM target_home=$DOTFILES_HOME dry_run=$DRY_RUN"
 
   if [ "$MODE" = "hooks" ]; then
     local -a hook_args=(install --home "$DOTFILES_HOME")
@@ -487,7 +539,10 @@ main() {
 
   if [ "$MODE" = "full" ]; then
     if [ "$DRY_RUN" -eq 1 ]; then
-      log "Would install Homebrew, CLI dependencies, oh-my-zsh, and tpm"
+      if [ "$PLATFORM" = "linux" ]; then
+        log "Would install apt prerequisites (build-essential, zsh, ...) when missing"
+      fi
+      log "Would install Homebrew, CLI dependencies, and oh-my-zsh"
     else
       install_dependencies
     fi
