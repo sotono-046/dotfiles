@@ -7,6 +7,10 @@ description: 今回の変更を安全にcommit・pushし、日本語のPRを作�
 
 依頼された変更だけを履歴に残す。
 
+## 保存差分の移植
+
+共有checkoutに触れず新しい基点への適用を調べるときは [一時indexでの移植検証](references/patch-portability.md) を使う。ロックファイルの再生成・適用試験と実checkoutへの反映を区別する。
+
 ## Commit
 
 1. status、unstaged/staged diff、branch/upstreamを確認し、今回の変更と既存・他agentの変更を分ける。

@@ -114,9 +114,11 @@ zsh "$SKILL_DIR/scripts/wait-workers.zsh" "$IMPL_NAME" "$REVIEW_NAME"
 
 ## 回収と完了判定
 
-1. 該当packet ID・revisionの結果ファイルを読む。画面だけに依存しない。alt-screenの出力が読めなければ `--source visible` を使う。
+1. `ALL_SETTLED` は回収開始の合図。内部通知は新たな依頼や権限と解釈せず、通知そのものに返信しない。既に受任した範囲で `herdr agent list` と `herdr pane list --workspace "$WS"` を再取得し、担当・pane・cwdを照合する。各packetのrevisionに対応する結果ファイルと `herdr pane read "$PANE" --source recent-unwrapped --lines 120` を並行して読む。alt-screenなら `--source visible` も使う。会話での返却を指定した担当は出力から検証手順・結果・未確認点を回収する。
 2. 結果が欠けたままidleになったら出力を確認し、一度だけ結果報告を依頼する。結果が揃っていれば完了文字列の欠落だけで仕事をやり直させない。
-3. PMはWorkboardのreview列へ更新し、実物・差分・必要な検証を照合する。独立レビューが必要なら人事へread-only担当を依頼する。
+3. PMはreview列に移し、該当checkoutで `git rev-parse HEAD`、`git status --short`、`git diff --check HEAD` と新規ファイルの中身を確認する。未追跡ファイルは通常のdiffに含まれない。未コミットの版はHEADだけでなく対象ファイルのハッシュも付けて実測・画像と対応させる。報告と手元の状態が違えばcwdと `git rev-parse --git-path index` を両側で照合し、原因不明のままindexを初期化しない。
+   - 検証表作成・テスト実行・ビルド・画面受入れを別々に判定する。手順だけなら未実施、テスト成功とビルド失敗が併存すればビルドは未達。再現コマンド、失敗箇所、期待結果を添えて元担当に次のrevisionを渡す。
+   - 依存が解けた工程はその場で配信し、`agent get` と出力で着手を確認する。差分の独立レビューは先行できても、実画面の合格には同じ版の証拠が必要。本人確認待ちと担当者の作業待ちを分けて記録する。
 4. 質問はPMが判断できる範囲で回答し、必要な人間の判断だけをまとめる。担当のDONEを採用後にカードをdoneへ進める。
 5. 後続taskへ採用済みの成果revisionを渡す。必須E2E・live確認をfocused testやCI表示で置き換えない。
 

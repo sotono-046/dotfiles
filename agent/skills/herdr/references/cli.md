@@ -1,5 +1,11 @@
 # Herdr CLI操作
 
+## herdr-appと従来のHerdrを識別する
+
+移行可否を聞かれたら、まず `herdr workspace list`、`herdr agent list` と `herdr-core --help`、`herdr-core ls --table` を読み比べる。必要なら `pstree -p <アプリPID>` と `ss -xlp` で接続先を確かめる。両方が起動していても端末一覧が同じとは限らない。従来のpane IDをcoreの端末IDとして使わない。
+
+`herdr-core run --help` で `--cwd`・`--name` 等を調べた段階と、既存セッションの引き継ぎを実証した段階を区別する。再配置を提案する場合は、旧担当の成果・未完事項・作業場所・変更を回収し、旧writer停止を確認してから新writerに渡す。移行完了は移行先で対象cwdと成果物、担当の応答を照合してから報告する。
+
 ## 前提を確認する
 
 制御コマンドを実行する前に、現在の agent が Herdr 管理 pane 内にいることを確認する。
