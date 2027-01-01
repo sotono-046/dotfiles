@@ -7,6 +7,17 @@ if [[ -z "${ZPROFILE_SOURCED:-}" && -f "$HOME/.zprofile" ]]; then
   source "$HOME/.zprofile"
 fi
 
+# .zprofile で brew shellenv を読んでいない環境（Linux の Homebrew など）でも brew 配下のコマンドを使えるようにする
+if (( ! $+commands[brew] )); then
+  for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+    if [[ -x "$_brew" ]]; then
+      eval "$("$_brew" shellenv)"
+      break
+    fi
+  done
+  unset _brew
+fi
+
 # Ghostty shell integration: Starship / SSH との競合を抑止
 if [[ -n "${GHOSTTY_RESOURCES_DIR:-}" ]]; then
   # no-ssh-* が部分一致判定で効かず ssh ラッパーが有効になるため、ssh 関連文字列を除去
@@ -39,7 +50,9 @@ compinit
 
 # starship プロンプト（OSC無効化）
 export STARSHIP_DISABLE_OSC=true
-eval "$(starship init zsh)"
+if (( $+commands[starship] )); then
+  eval "$(starship init zsh)"
+fi
 
 ZSH_THEME="cloud"
 # iTerm2 shell integration無効化（OSC出力を防ぐため）
@@ -47,10 +60,14 @@ ZSH_THEME="cloud"
 
 [[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"
 export PATH="$HOME/.local/bin:$PATH"
-# OpenJDK (Apple Silicon Mac)
-export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
-export CPPFLAGS="-I/opt/homebrew/opt/openjdk/include"
-export JAVA_HOME="/opt/homebrew/opt/openjdk"
+# OpenJDK（Homebrew で入れた環境だけ。prefix は Apple Silicon / Intel / Linux で異なる）
+_openjdk="${HOMEBREW_PREFIX:-/opt/homebrew}/opt/openjdk"
+if [[ -d "$_openjdk" ]]; then
+  export PATH="$_openjdk/bin:$PATH"
+  export CPPFLAGS="-I$_openjdk/include"
+  export JAVA_HOME="$_openjdk"
+fi
+unset _openjdk
 
 # bun completions
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
@@ -63,8 +80,11 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
 
 # 作業ディレクトリ / リポジトリ / エージェント起動は zsh/ 配下に分割
-for _zshrc_part in "$HOME/dotfiles/zsh/repo.zsh" "$HOME/dotfiles/zsh/new.zsh" "$HOME/dotfiles/zsh/agent.zsh"; do
-    [[ -f "$_zshrc_part" ]] && source "$_zshrc_part"
+# ~/.zshrc は symlink なので、実体の場所から dotfiles の clone 先を求める（~/dotfiles 以外でも動く）
+export DOTFILES_ROOT="${${(%):-%N}:A:h}"
+[[ -d "$DOTFILES_ROOT/zsh" ]] || DOTFILES_ROOT="$HOME/dotfiles"
+for _zshrc_part in repo new agent; do
+    [[ -f "$DOTFILES_ROOT/zsh/$_zshrc_part.zsh" ]] && source "$DOTFILES_ROOT/zsh/$_zshrc_part.zsh"
 done
 unset _zshrc_part
 
@@ -80,14 +100,18 @@ if [[ -f "$HOME/.discord-ops-env" ]]; then
 fi
 
 # Added by Antigravity IDE
-export PATH="/Users/sotono/.antigravity-ide/antigravity-ide/bin:$PATH"
+export PATH="$HOME/.antigravity-ide/antigravity-ide/bin:$PATH"
 
 # Added by cua-driver-rs installer — see https://github.com/trycua/cua
-export PATH="/Users/sotono/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 
 # >>> grok installer >>>
 export PATH="$HOME/.grok/bin:$PATH"
 fpath=(~/.grok/completions/zsh $fpath)
 autoload -Uz compinit && compinit -C
 # <<< grok installer <<<
-alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
+
+# macOS の Tailscale はアプリ同梱の CLI を使う。Linux では PATH 上の tailscale をそのまま使う
+if [[ -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ]]; then
+  alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
+fi

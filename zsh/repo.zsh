@@ -2,7 +2,8 @@
 # WORK_DIR 配下の .git を fzf で選び、cd や IDE / エージェント起動まで一気通貫で行う。
 
 export REPOHIST_FILE="$HOME/.repo_history"
-export WORK_DIR="$HOME/Documents"
+# マシンごとに置き場所が違う場合は ~/.zprofile で WORK_DIR を export しておく
+export WORK_DIR="${WORK_DIR:-$HOME/Documents}"
 export REPO_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/repo-selector"
 export REPO_CACHE_TTL="${REPO_CACHE_TTL:-300}"
 
@@ -61,8 +62,9 @@ _scan_repo_choices() {
                 print label "\t" $0
             }'
 
-        if [[ -d "$HOME/dotfiles/.git" ]]; then
-            printf '~/dotfiles\t%s\n' "$HOME/dotfiles"
+        local dotfiles_root="${DOTFILES_ROOT:-$HOME/dotfiles}"
+        if [[ -d "$dotfiles_root/.git" ]]; then
+            printf '~/dotfiles\t%s\n' "$dotfiles_root"
         fi
 
     } | awk -F '\t' '!seen[$2]++'
@@ -81,9 +83,11 @@ _repo_cache_is_fresh() {
     local cache_file="$1"
     [[ -f "$cache_file" ]] || return 1
 
-    local modified_at
-    modified_at=$(stat -f '%m' "$cache_file" 2>/dev/null) || return 1
-    (( $(date +%s) - modified_at < REPO_CACHE_TTL ))
+    # stat の書式指定は BSD（macOS）と GNU（Linux）で異なるため、zsh 組み込みの zstat を使う
+    zmodload -F zsh/stat b:zstat 2>/dev/null || return 1
+    local -a modified_at
+    zstat -A modified_at +mtime -- "$cache_file" 2>/dev/null || return 1
+    (( $(date +%s) - modified_at[1] < REPO_CACHE_TTL ))
 }
 
 # Git リポジトリ候補をキャッシュ経由で出力する内部関数
@@ -242,7 +246,7 @@ cur() {
 }
 
 # dotfiles を Cursor で開く
-alias dot='cursor "$HOME/dotfiles"'
+alias dot='cursor "${DOTFILES_ROOT:-$HOME/dotfiles}"'
 
 # fzf でリポジトリを選び、cd して Claude Code を起動する
 # usage: repo-claude [work_dir]
