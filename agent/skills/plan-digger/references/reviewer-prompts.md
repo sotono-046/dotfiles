@@ -1,6 +1,6 @@
 # 独立レビューワーの依頼
 
-別reviewerを起動するときだけ使う。判定基準は [review-go-nogo](../../review-go-nogo/SKILL.md)、tool操作は [runtime adapter](../../task-orchestration/references/runtime-adapter.md) を参照する。
+別reviewerを起動するときだけ使う。判定基準は [review-go-nogo](../../review-go-nogo/SKILL.md) を参照する。
 
 ```text
 repository: <absolute path>

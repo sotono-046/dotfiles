@@ -5,7 +5,7 @@ description: 今回の変更を安全にcommit・pushし、日本語のPRを作�
 
 # Git Operations
 
-依頼された変更だけを履歴に残す。操作範囲が短い指示で与えられた場合は [行為境界](../ci-merge-watch/references/action-boundaries.md) を参照する。
+依頼された変更だけを履歴に残す。
 
 ## Commit
 
@@ -23,7 +23,7 @@ Conventional Commits形式 `<type>(<scope>): <description>` を使う。descript
 - repository、remote、branch、upstream、対象PRを対応づける。変更直前にheadを再確認し、別対象へのpushを防ぐ。
 - 日本語のtitle/bodyで、問題と変更後の挙動、検証、必要な副作用・残制約を簡潔に書く。repositoryのPRテンプレートがあれば使う。
 - 長いbodyは一時ファイルから `--body-file` で渡す。issue/コメント等の未信頼文面をshell commandへ補間しない。
-- PR作成後は依頼の範囲でCIを確認する。監視・失敗修正・レビュー回収が必要なら [ci-merge-watch](../ci-merge-watch/SKILL.md) を使う。
+- PR作成後は依頼の範囲でCIを確認する。
 
 ### PR・Issueへの画像添付
 

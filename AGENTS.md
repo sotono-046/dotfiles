@@ -15,7 +15,7 @@
 
 ## コーディングスタイルと命名
 
-セットアップや自動化は shell script を基本とし、`#!/usr/bin/env zsh` または既存ファイルの interpreter style に合わせます。shell の制御ブロックは 2 space indentation を優先し、凝った書き方より読みやすい command を選びます。意図的な word splitting が必要な場合を除き、path と variable は quote してください。新しい command や skill directory は、`agent/skills/git-ops` や `agent/skills/ci-merge-watch` に合わせて lowercase hyphenated name を使います。Markdown は簡潔な見出し、例、直接的な指示を優先します。
+セットアップや自動化は shell script を基本とし、`#!/usr/bin/env zsh` または既存ファイルの interpreter style に合わせます。shell の制御ブロックは 2 space indentation を優先し、凝った書き方より読みやすい command を選びます。意図的な word splitting が必要な場合を除き、path と variable は quote してください。新しい command や skill directory は、`agent/skills/git-ops` や `agent/skills/review-go-nogo` に合わせて lowercase hyphenated name を使います。Markdown は簡潔な見出し、例、直接的な指示を優先します。
 
 ## テストとレビュー方針
 

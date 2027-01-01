@@ -14,7 +14,7 @@ description: スキルやプロンプトの実証評価、またはdescription�
 
 実証する場合だけ [評価プロトコル](references/evaluation.md) を読む。既存の評価基準、代表例、失敗証跡があれば利用し、一から大規模benchmarkを作らない。
 
-実行環境のtool/modelを固定しない。委譲が有益で許可されているときは [runtime adapter](../task-orchestration/references/runtime-adapter.md) を使う。独立実行できなければ可能な静的チェックを返し、実証未実施と明記する。別製品sessionの開始を必須にしない。
+実行環境のtool/modelを固定しない。委譲が有益で許可されているときは、実行環境にある委譲の手段を使う。独立実行できなければ可能な静的チェックを返し、実証未実施と明記する。別製品sessionの開始を必須にしない。
 
 ## 完了
 

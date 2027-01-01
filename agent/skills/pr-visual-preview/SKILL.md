@@ -16,7 +16,7 @@ PRの変更が反映された実ページをローカルで開けるようにし
 
 ## PRの内容を表示する
 
-起動には、利用可能なら [local-preview-start](../local-preview-start/SKILL.md) を使う。README、package scripts、設定から実際の起動方法を選ぶ。
+README、package scripts、設定から実際の起動方法を選ぶ。
 
 - PR headを表示できる既存checkoutと正常なサーバーがあれば再利用する。dirtyな作業場所を切り替えたり、既存差分を戻したりしない。必要なら一時checkoutまたは分離したworktreeを使う。
 - 一時コピーや `git archive` を使う場合は、元のcommitとコピー範囲を記録する。PR headと別のcommitを使うなら、PRの表示変更をどう反映したかを確認し、残る差を明記する。古いソースに新しい原稿を載せただけの画面を、PR headそのものとして扱わない。

@@ -36,8 +36,8 @@ Grok Botが停止した場合は、人間と代替の会話環境で新しい意
 | 独立レビュー | `pstack:interrogate` | 実装者とは別のコンテキストから、現PR headの実害・見落としを確認する |
 | 指摘の採否 | [review-go-nogo](../review-go-nogo/SKILL.md) | 重大な実害と任意改善を分ける。正式名称は`review-go-nogo` |
 | Git操作 | [git-ops](../git-ops/SKILL.md) | 担当差分だけのcommit・push・日本語PR作成に使う |
-| CI確認 | [ci-merge-watch](../ci-merge-watch/SKILL.md) | 監視、承認範囲内の修正、現headの再確認まで。mergeは実行しない |
-| worktree整理 | [git-worktree-safe-audit](../git-worktree-safe-audit/SKILL.md) | 人間の整理判断に先立つ読み取り専用監査に使う |
+| CI確認 | 専用スキルなし | 監視、承認範囲内の修正、現headの再確認まで。mergeは実行しない |
+| worktree整理 | 専用スキルなし | 人間の整理判断に先立つ読み取り専用監査だけを行う |
 
 pstackは外部プラグインとして導入先を確認する。Macのバージョン付きキャッシュpathをUbuntuへ固定しない。各スキルが参照する追加スキルも必要時に確認する。モデルや実行環境の既定値が今回の指定と異なる場合は、今回の指定を優先する。
 

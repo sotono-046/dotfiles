@@ -20,7 +20,7 @@
 
 - Gitの履歴・remote変更には `git-ops`
 - UIの作成・修正・見た目のレビューでは、必ず `ui-screenshot` を使う。
-- スキル作成・改訂時は `empiricaÏl-prompt-tuning` を参照する。
+- スキル作成・改訂時は `empirical-prompt-tuning` を参照する。
 
 ### pstackの積極利用
 
@@ -36,3 +36,9 @@
 - 利用可能なツール・モデルと上位の権限・作業範囲の制約に従う。
 - 必要な機能が使えない場合は未実施の内容を明記する。
 - スキルの選択だけを理由に、依頼範囲外の変更・送信・commit・push・mergeを行わない。
+
+## Notion でのタスクと進捗の管理
+
+- Claude Code や Codex では原則としてサブエージェントを使う。親エージェントが、作業範囲と成果を確認する。
+- dotfiles を含む対象プロジェクトでは、Notion MCP で対応するプロジェクトと既存タスクを確認し、進行中の作業を紐づける。親エージェントが進捗、保留理由、成果を記録する。
+- Sotono さんのローカル環境では、管理先と接続手順を `~/.codex/memories/extensions/ad_hoc/notes/2026-12-21-notion-project-tracking.md` で確認する。
